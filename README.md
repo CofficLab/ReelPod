@@ -22,26 +22,26 @@ xcodebuild -project ReelPod.xcodeproj -scheme ReelPod -configuration Debug -dest
 版本号位于 `ReelPod.xcodeproj/project.xcproj`（`MARKETING_VERSION` /
 `CURRENT_PROJECT_VERSION`），由 CI 统一维护，不写在 xcconfig 中。
 
-## CI
+## 分支与 CI
 
-参考 CofficLab/Cisum 的发布流程，但不执行构建或测试：
+分支模型与 CofficLab/Cisum 一致：`dev` 用于日常开发，`main` 只接收发布合并，
+可选的 `pre` 用于 beta 预发布。CI 不执行构建或测试，只维护版本号和 GitHub Release。
 
-- push 到 `main` 后，`.github/workflows/release.yml` 按 Conventional Commits 计算版本；
-- 写入 `project.xcproj` 的版本号与构建号，提交并打 `v*` tag；
-- 生成 changelog 并创建 GitHub Release。
+- **dev**：功能与修复分支合并到此；push 不触发发布。
+- **main**：push 后 `Bump` 按 Conventional Commits 计算版本，写入
+  `project.xcproj` 的版本号与构建号，提交并推送 `v*` tag；随后 `Release`
+  生成 changelog 并发布正式 Release。
+- **pre**（可选）：push 后 `Pre Bump` 生成 `p*` tag 并回写版本，`Pre Release`
+  发布预发布版本，同时把 `dev` rebase 到 `pre`。
 
 首次推送到 GitHub 前需先创建远程仓库（例如 `CofficLab/ReelPod`），然后：
 
 ```bash
-git init
-git add .
-git commit -m "chore: extract ReelPod from GameFactory"
-git branch -M main
 git remote add origin https://github.com/CofficLab/ReelPod.git
-git push -u origin main
+git push -u origin main dev
 ```
 
-第一次 push 后 CI 会自动 bump 到下一个版本并发布 Release。
+第一次向 `main` 合并后 CI 会自动 bump 到下一个版本并发布 Release。
 
 ## 许可证
 

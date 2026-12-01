@@ -1,100 +1,58 @@
-# ========================================================
-# ReelPod Release
-# ========================================================
-# 参考 CofficLab/Cisum 的 Bump + Release 流程，但去掉 verify/build：
-# 本仓库的 CI 只做两件事——在仓库内 bump 版本号、创建 GitHub Release。
-#
-# 触发：push 到 main（或手动 workflow_dispatch）。
-# 流程：
-#   1. 依据 Conventional Commits 计算下一个版本；
-#   2. 写入 ReelPod.xcodeproj/project.xcproj 的 MARKETING_VERSION
-#      和 CURRENT_PROJECT_VERSION；
-#   3. 提交、打 v* tag 并推送；
-#   4. 生成 changelog 并在 GitHub 发布 Release。
-#
-# 说明：用 GITHUB_TOKEN 推送的提交不会再触发工作流，避免循环 bump。
-# ========================================================
-
 name: Release
 
 on:
-  push:
-    branches:
-      - main
-  workflow_dispatch:
+  workflow_run:
+    workflows:
+      - "Bump"
+    types:
+      - completed
 
 permissions:
   contents: write
 
-concurrency:
-  group: release-main
-  cancel-in-progress: false
+env:
+  TAG: ${{ github.sha }}
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
 jobs:
   release:
-    if: "${{ github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, 'ci: bump to ') }}"
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          ref: ${{ github.event.workflow_run.head_branch }}
 
-      - name: Configure Git
+      - name: Get Latest Tag
+        id: get_tag
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
+          tag=$(git describe --tags --abbrev=0)
+          echo "TAG=$tag" >> "$GITHUB_ENV"
 
-      - name: Calculate next version
-        id: version
+          echo "## 🏷️ 版本标签信息" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Tag**: \`$tag\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Branch**: \`${{ github.event.workflow_run.head_branch }}\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Generate Changelog
         run: |
-          chmod +x .github/scripts/*.sh
-          source .github/scripts/xcode-project.sh
-          PROJECT_FILE=$(xcode_project_file "$(pwd)")
-          PREVIOUS=$(xcode_project_setting "$PROJECT_FILE" MARKETING_VERSION)
-          VERSION=$(.github/scripts/calculate-version.sh)
-          echo "previous=$PREVIOUS" >> "$GITHUB_OUTPUT"
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "### 版本计算" >> "$GITHUB_STEP_SUMMARY"
-          echo "- 当前版本：\`$PREVIOUS\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- 新版本：\`$VERSION\`" >> "$GITHUB_STEP_SUMMARY"
+          CURRENT_TAG=${{ env.TAG }}
+          PREVIOUS_TAG=$(git describe --tags --abbrev=0 "${CURRENT_TAG}^" 2>/dev/null || echo "")
+          if [ -z "$PREVIOUS_TAG" ]; then
+            NOTES="## Release $CURRENT_TAG\n\nInitial release"
+          else
+            NOTES="## Release $CURRENT_TAG\n\n### Changes since $PREVIOUS_TAG\n"
+            CHANGELOG=$(git log "${PREVIOUS_TAG}..${CURRENT_TAG}" --no-merges --pretty=format:'%s' | sort | uniq | sed 's/^/- /')
+            NOTES="$NOTES\n$CHANGELOG"
+          fi
+          echo -e "$NOTES" > changelog.md
+          echo "### 📋 Release Notes" >> "$GITHUB_STEP_SUMMARY"
+          echo -e "$NOTES" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Bump Xcode project version
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          source .github/scripts/xcode-project.sh
-          PROJECT_FILE=$(xcode_project_file "$(pwd)")
-          PREVIOUS=$(xcode_project_setting "$PROJECT_FILE" MARKETING_VERSION)
-          xcode_project_set_setting "$PROJECT_FILE" MARKETING_VERSION "$PREVIOUS" "$VERSION"
-          BUILD=$(.github/scripts/bump-build-number.sh)
-          echo "build=$BUILD" >> "$GITHUB_ENV"
-
-      - name: Commit, tag and push
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          set -euo pipefail
-          PROJECT_FILE=$(find . -maxdepth 1 -name "*.xcodeproj" -print -quit)
-          git add "$PROJECT_FILE/project.xcproj"
-          git commit -m "ci: bump to $VERSION"
-          git tag "v$VERSION"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
-          git push origin "v$VERSION"
-          echo "- 构建号：\`$BUILD\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Tag：\`v$VERSION\`" >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Generate changelog
-        env:
-          RELEASE_TAG: v${{ steps.version.outputs.version }}
-        run: |
-          ./.github/scripts/generate-changelog.sh "$GITHUB_WORKSPACE/CHANGELOG.md"
-          cat "$GITHUB_WORKSPACE/CHANGELOG.md" >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Create GitHub Release
+      - name: Publish Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ steps.version.outputs.version }}
-          body_path: CHANGELOG.md
-          draft: false
-          prerelease: false
+          tag_name: ${{ env.TAG }}
+          body_path: changelog.md

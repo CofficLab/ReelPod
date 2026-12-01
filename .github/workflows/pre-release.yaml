@@ -1,0 +1,75 @@
+name: Pre Release
+
+on:
+  push:
+    tags:
+      - "p*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Read Version
+        id: version
+        run: |
+          source .github/scripts/xcode-project.sh
+
+          projectFile=$(xcode_project_file "$(pwd)")
+          echo "📁 Project file: $projectFile"
+
+          VERSION=$(xcode_project_setting "$projectFile" MARKETING_VERSION \
+            | grep -o '[0-9]\+\.[0-9]\+\.[0-9]\+')
+
+          if [ -z "$VERSION" ]; then
+            echo "Error: 无法从项目文件读取版本号" >&2
+            exit 1
+          fi
+
+          TAG_NAME="p${VERSION}"
+
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag_name=$TAG_NAME" >> "$GITHUB_OUTPUT"
+          echo "📦 Version: $VERSION"
+          echo "🏷️  Tag: $TAG_NAME"
+
+      - name: Show Change Summary
+        run: |
+          echo "### 🚀 Pre-release 版本发布" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **发布版本**: ${{ steps.version.outputs.tag_name }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **版本号**: ${{ steps.version.outputs.version }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **来源**: Xcode 配置文件" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Generate Changelog
+        env:
+          RELEASE_TAG: ${{ steps.version.outputs.tag_name }}
+        run: |
+          chmod +x .github/scripts/generate-changelog.sh
+          ./.github/scripts/generate-changelog.sh "${{ github.workspace }}-CHANGELOG.txt"
+
+      - name: Display Changelog
+        run: cat "${{ github.workspace }}-CHANGELOG.txt"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag_name }}
+          body_path: ${{ github.workspace }}-CHANGELOG.txt
+          prerelease: true
+          draft: false
+          files: |
+            ./**/*.dmg
+            ./**/*.zip
+            ./**/*.exe
+            ./**/*.pkg
+            ./**/*.deb
+            ./**/*.ipa
+            ./**/*.AppImage
+            ./**/*.snap
