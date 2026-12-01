@@ -21,10 +21,6 @@ Packages/*/Package.resolved
 *.dSYM.zip
 *.dSYM
 
-# Vendored FFmpeg dylibs for HEVCDecoder (required to build, must be tracked)
-!Packages/PluginHEVCDecoder/Sources/FFmpegC/dylibs/
-!Packages/PluginHEVCDecoder/Sources/FFmpegC/dylibs/*.dylib
-
 # Vendored libmpv and transitive dylibs (required to build, must be tracked)
 !Packages/MPVKit/Sources/MPVC/dylibs/
 !Packages/MPVKit/Sources/MPVC/dylibs/*.dylib

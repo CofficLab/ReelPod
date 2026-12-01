@@ -3,8 +3,10 @@ import MPVC
 import Combine
 import os
 import ReelPodSuperLogKit
-import AppKit
 import CoreVideo
+
+#if os(macOS)
+import AppKit
 import OpenGL.GL
 import OpenGL.GL3
 
@@ -489,3 +491,4 @@ public enum MPVPlayerState: Equatable {
     case finished
     case failed(message: String)
 }
+#endif

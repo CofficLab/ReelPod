@@ -1,5 +1,5 @@
 {
-  "originHash" : "e854fb973e34dc82adcf277c1cba3fb5d5957286b074e1a046f5b87b9ec0b0e4",
+  "originHash" : "4cd166d59a471a753da59e0266be06d7c45b56038d658c02f29413a12bcb55fe",
   "pins" : [
     {
       "identity" : "lumifactory",
@@ -83,24 +83,6 @@
       }
     },
     {
-      "identity" : "lumipluginactivitybar",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/lumi-softworks/LumiPluginActivityBar.git",
-      "state" : {
-        "revision" : "070b7ca5d1cf5f8956c732051b074d34dbd2fd73",
-        "version" : "1.0.5"
-      }
-    },
-    {
-      "identity" : "lumiplugincommand",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/lumi-softworks/LumiPluginCommand.git",
-      "state" : {
-        "revision" : "cbf25032b899d23e3619bc2403543bdca9afda22",
-        "version" : "1.0.2"
-      }
-    },
-    {
       "identity" : "lumipluginpluginmanager",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/lumi-softworks/LumiPluginPluginManager.git",
@@ -137,24 +119,6 @@
       }
     },
     {
-      "identity" : "lumipluginthemepack",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/lumi-softworks/LumiPluginThemePack.git",
-      "state" : {
-        "revision" : "f9b778eb97d863e98134b95f493055789a2a391e",
-        "version" : "1.2.2"
-      }
-    },
-    {
-      "identity" : "lumiplugintoast",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/lumi-softworks/LumiPluginToast.git",
-      "state" : {
-        "revision" : "aa69f0a61ebc8ada94f13a06fe7452adf5af4f08",
-        "version" : "1.2.4"
-      }
-    },
-    {
       "identity" : "lumiproviders",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/lumi-softworks/LumiProviders.git",
@@ -188,15 +152,6 @@
       "state" : {
         "revision" : "c5f9d55551151154290a67b65b1d69f95ea3c1cc",
         "version" : "1.18.1"
-      }
-    },
-    {
-      "identity" : "vlckit-spm",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/tylerjonesio/vlckit-spm",
-      "state" : {
-        "revision" : "e932bbd488872fdb74f6654d28c2f291eae03daf",
-        "version" : "3.6.0"
       }
     }
   ],

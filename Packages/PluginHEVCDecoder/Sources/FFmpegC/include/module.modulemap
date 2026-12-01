@@ -1,4 +1,0 @@
-module FFmpegC {
-    umbrella header "FFmpegUmbrella.h"
-    export *
-}

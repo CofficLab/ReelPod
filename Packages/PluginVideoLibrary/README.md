@@ -1,47 +1,28 @@
 # PluginVideoLibrary
 
-## 重要规则
+视频库插件：消费 `VideoRepositoryProviding` 与 `VideoPlaybackProviding`，提供资料库浏览、整理与播放界面。
 
-- 插件仅实现功能和外部集成；共享能力放在 Provider，装配放在 Factory；禁止依赖 App target、跨 Factory 依赖或创建第二套 Kernel。
-- 所有 Provider、工具、命令、视图和设置贡献都必须通过 Kernel 生命周期注册，并保留可撤销句柄；禁用、注销、关闭时完整清理，生命周期操作应可重复执行。
-- 异步任务必须可取消并绑定当前 kernel/project/context；发布结果前校验 generation 和当前上下文，防止旧任务覆盖新状态。
-- 涉及 UI 时优先使用 [LumiUI](../LumiUI/README.md) 组件和 `DesignTokens`（按钮、列表行、卡片、设置行、空/错误/加载状态等）；不要复制通用控件或设计令牌。LumiUI 缺少能力时优先补充共享组件，并说明原因。
-- 自定义 UI 仅用于领域交互或品牌视觉；保持深浅色、平台适配、本地化和无障碍。插件自己管理内部滚动，宿主只负责契约要求的外层组合。
-- 包级改动使用对应包的 `swift test --package-path Packages/<PackageName>`（无测试则 `swift build`），并单独报告静态检查、构建/测试和真实运行时/视觉验证；提交前执行 `git diff --check`。
+仓库由 `PluginVideoRepository` 提供，存放于共享存储根目录下的 `videos` 子目录。
 
+## 布局
 
+视频场景是「资料库优先」的独立布局，不共用音乐播放器的控制区：
 
-视频库插件：管理本地视频条目与库数据。
+- 进入视频场景时，插件通过 `RootViewProviding.setContentHeaderViewHidden(true)` 隐藏根布局的播放器头部，资料库铺满整个窗口；离开时还原。
+- macOS 下进入场景会把主窗口放宽到资料库尺寸（`VideoSceneWindowPresenter`，仅做窗口尺寸这一项平台边界操作），离开时还原。
 
-## 包信息
+页面按可用宽度分为三档（`VideoLibraryLayoutPolicy`）：
 
-| 项 | 值 |
-| --- | --- |
-| Swift 工具链 | 6.0 |
-| 支持平台 | macOS 15+、iOS 18+ |
-| 产品 | `PluginVideoLibrary` |
+| 形态 | 宽度 | 侧栏 | 检查器 |
+|---|---|---|---|
+| 宽 | ≥ 1080 | 常驻列 | 常驻列 |
+| 中 | ≥ 660 | 常驻列 | 面板 |
+| 紧凑 | < 660 | 遮罩面板 | 面板 |
 
-## 目标
+侧栏包含范围（全部 / 继续观看 / 最近添加 / 收藏 / 未下载）、文件夹、标签与存储卡片；内容区为「继续观看」横栏加网格 / 列表；检查器提供封面播放、评分、收藏、重命名、标签增删、观看进度与文件信息。
 
-| 目标 | 类型 | 依赖包 |
-| --- | --- | --- |
-| `PluginVideoLibrary` | target | KernelCore, ProviderReelPod, SuperLogKit |
-| `VideoLibraryPluginTests` | testTarget | PluginVideoLibrary |
+## 播放
 
-## 依赖
-
-| 包 | 来源 |
-| --- | --- |
-| KernelCore | 本地路径 `../KernelCore` |
-| ProviderReelPod | 本地路径 `../ProviderReelPod` |
-| SuperLogKit | 本地路径 `../SuperLogKit` |
-
-## 目录结构
-
-```
-Sources/
-├── VideoLibraryPlugin/
-│   ├── Resources
-│   ├── VideoLibraryPlugin.swift
-│   ├── Views
-```
+- macOS：单击选中（检查器），双击播放；沉浸播放器以根布局覆盖层呈现，播放中鼠标静止后控件自动隐藏，支持空格、左右方向键、Esc。
+- iOS / visionOS：轻点播放，沉浸播放器以全屏呈现呈现。
+- 收起沉浸播放器后播放不中断，内容区右下角显示迷你播放器，可展开、暂停、停止。

@@ -1,11 +1,13 @@
 import SwiftUI
 import os
 import MPVC
-import AppKit
 import CoreVideo
+import ReelPodSuperLogKit
+
+#if os(macOS)
+import AppKit
 import OpenGL.GL
 import OpenGL.GL3
-import ReelPodSuperLogKit
 
 /// SwiftUI view that renders mpv video output via the player's render context.
 public struct MPVVideoView: View {
@@ -204,3 +206,4 @@ class MPVOpenGLLayerImpl: CAOpenGLLayer, SuperLog {
         CATransaction.flush()
     }
 }
+#endif

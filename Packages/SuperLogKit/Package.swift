@@ -23,5 +23,6 @@ let package = Package(
             dependencies: ["ReelPodSuperLogKit"],
             path: "Tests"
         )
-    ]
+    ],
+    swiftLanguageModes: [.v5]
 )

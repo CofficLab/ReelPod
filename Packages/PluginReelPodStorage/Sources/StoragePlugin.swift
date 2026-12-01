@@ -1,13 +1,13 @@
 import Foundation
 import KernelCore
 import ProviderStorage
+import ReelPodProviderStorage
 
 /// 底层存储插件
 ///
-/// 向 KernelCore 注册 StorageProviding 服务(应用数据根 + 插件子目录)。
+/// 向 KernelCore 注册共享宿主存储协议与 ReelPod 本地存储协议。
 ///
-/// 必须在所有需要 `kernel.storage` 的插件之前注册(Policy: .alwaysOn,
-/// order 较小)。
+/// 必须在所有需要存储的插件之前注册（Policy: .alwaysOn, order 较小）。
 @MainActor
 public final class StoragePluginImpl: SuperPlugin {
 
@@ -35,6 +35,9 @@ public final class StoragePluginImpl: SuperPlugin {
 
     public func onBoot(kernel: KernelCoreContainer) throws {
         let service = try StorageService(dataRootDirectory: dataRootDirectory)
-        try kernel.registerProvider(StorageProviding.self, service)
+        try kernel.registerProvider((any ReelPodProviderStorage.StorageProviding).self, service)
+        // 基线已注册共享存储；用应用数据根替换它，保证设置与插件数据同源。
+        kernel.unregisterProvider((any ProviderStorage.StorageProviding).self)
+        try kernel.registerProvider((any ProviderStorage.StorageProviding).self, service)
     }
 }

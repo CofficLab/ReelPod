@@ -43,20 +43,6 @@
     },
     {
       "kind": "remote",
-      "repository": "https://github.com/lumi-softworks/LumiPluginCommand.git",
-      "version": {
-        "up-to-next-major-version": "1.0.2"
-      }
-    },
-    {
-      "kind": "remote",
-      "repository": "https://github.com/lumi-softworks/LumiPluginActivityBar.git",
-      "version": {
-        "up-to-next-major-version": "1.0.5"
-      }
-    },
-    {
-      "kind": "remote",
       "repository": "https://github.com/lumi-softworks/LumiKernel.git",
       "version": {
         "up-to-next-major-version": "1.1.1"
@@ -92,13 +78,6 @@
     },
     {
       "kind": "remote",
-      "repository": "https://github.com/lumi-softworks/LumiPluginThemePack.git",
-      "version": {
-        "up-to-next-major-version": "1.2.2"
-      }
-    },
-    {
-      "kind": "remote",
       "repository": "https://github.com/lumi-softworks/LumiPluginPluginManager.git",
       "version": {
         "up-to-next-major-version": "1.7.1"
@@ -112,29 +91,6 @@
       }
     },
     {
-      "kind": "remote",
-      "repository": "https://github.com/lumi-softworks/LumiPluginToast.git",
-      "version": {
-        "up-to-next-major-version": "1.2.4"
-      }
-    },
-    {
-      "kind": "local",
-      "path": "Packages/ReelPodCoreKit"
-    },
-    {
-      "kind": "local",
-      "path": "Packages/ReelPodDomain"
-    },
-    {
-      "kind": "local",
-      "path": "Packages/ReelPodSession"
-    },
-    {
-      "kind": "local",
-      "path": "Packages/ProviderReelPod"
-    },
-    {
       "kind": "local",
       "path": "Packages/SuperLogKit"
     },
@@ -144,46 +100,43 @@
     },
     {
       "kind": "local",
-      "path": "Packages/PluginRepository"
+      "path": "Packages/ProviderStorage"
     },
     {
       "kind": "local",
-      "path": "Packages/PluginSettings"
+      "path": "Packages/KitEventObservation"
     },
     {
       "kind": "local",
-      "path": "Packages/PluginHEVCDecoder"
+      "path": "Packages/ProviderPlugin"
     },
     {
       "kind": "local",
-      "path": "Packages/PluginPlayback"
+      "path": "Packages/ProviderScene"
     },
     {
       "kind": "local",
-      "path": "Packages/PluginRepositoryBrowser"
+      "path": "Packages/ProviderVideo"
     },
     {
       "kind": "local",
-      "path": "Packages/PluginOpenCurrentFileLocation"
+      "path": "Packages/PluginVideoRepository"
     },
     {
       "kind": "local",
-      "path": "Packages/PluginSettingsToolbar"
-    },
-    {
-      "kind": "local",
-      "path": "Packages/PluginiOSPlayback"
+      "path": "Packages/PluginVideoPlayback"
     },
     {
       "kind": "local",
       "path": "Packages/PluginVideoLibrary"
     },
     {
-      "kind": "remote",
-      "repository": "https://github.com/lumi-softworks/LumiThemePack.git",
-      "version": {
-        "up-to-next-major-version": "1.0.13"
-      }
+      "kind": "local",
+      "path": "Packages/HEVCDecoder"
+    },
+    {
+      "kind": "local",
+      "path": "Packages/MPVKit"
     }
   ],
   "files": [
@@ -324,8 +277,8 @@
           }
         },
         {
-          "package": "LumiPluginCommand",
-          "product-name": "PluginCommand",
+          "package": "LumiProviders",
+          "product-name": "ProviderUninstall",
           "build-phase": {
             "build-phase": "frameworks"
           }
@@ -352,15 +305,22 @@
           }
         },
         {
-          "package": "LumiPluginThemePack",
-          "product-name": "PluginThemePack",
+          "package": "LumiPluginRootView",
+          "product-name": "WorkbenchRootView",
           "build-phase": {
             "build-phase": "frameworks"
           }
         },
         {
-          "package": "LumiPluginToast",
-          "product-name": "PluginToast",
+          "package": "LumiProviders",
+          "product-name": "ProviderContentView",
+          "build-phase": {
+            "build-phase": "frameworks"
+          }
+        },
+        {
+          "package": "LumiProviders",
+          "product-name": "ProviderRootView",
           "build-phase": {
             "build-phase": "frameworks"
           }
@@ -373,69 +333,6 @@
           }
         },
         {
-          "package": "LumiProviders",
-          "product-name": "ProviderTheme",
-          "build-phase": {
-            "build-phase": "frameworks"
-          }
-        },
-        {
-          "package": "LumiProviders",
-          "product-name": "ProviderToast",
-          "build-phase": {
-            "build-phase": "frameworks"
-          }
-        },
-        {
-          "package": "LumiProviders",
-          "product-name": "ProviderUninstall",
-          "build-phase": {
-            "build-phase": "frameworks"
-          }
-        },
-        {
-          "package": "LumiSettings",
-          "product-name": "ProviderSettingView",
-          "build-phase": {
-            "build-phase": "frameworks"
-          }
-        },
-        {
-          "package": "LumiThemePack",
-          "product-name": "LumiThemePack",
-          "build-phase": {
-            "build-phase": "frameworks"
-          }
-        },
-        {
-          "package": "LumiUI",
-          "product-name": "LumiUI",
-          "build-phase": {
-            "build-phase": "frameworks"
-          }
-        },
-        {
-          "package": "PluginHEVCDecoder",
-          "product-name": "PluginHEVCDecoder",
-          "build-phase": {
-            "build-phase": "frameworks"
-          }
-        },
-        {
-          "package": "PluginOpenCurrentFileLocation",
-          "product-name": "PluginOpenCurrentFileLocation",
-          "build-phase": {
-            "build-phase": "frameworks"
-          }
-        },
-        {
-          "package": "PluginPlayback",
-          "product-name": "PluginPlayback",
-          "build-phase": {
-            "build-phase": "frameworks"
-          }
-        },
-        {
           "package": "PluginReelPodStorage",
           "product-name": "PluginReelPodStorage",
           "build-phase": {
@@ -443,29 +340,43 @@
           }
         },
         {
-          "package": "PluginRepository",
-          "product-name": "PluginRepository",
+          "package": "SuperLogKit",
+          "product-name": "ReelPodSuperLogKit",
           "build-phase": {
             "build-phase": "frameworks"
           }
         },
         {
-          "package": "PluginRepositoryBrowser",
-          "product-name": "PluginRepositoryBrowser",
+          "package": "ProviderStorage",
+          "product-name": "ReelPodProviderStorage",
           "build-phase": {
             "build-phase": "frameworks"
           }
         },
         {
-          "package": "PluginSettings",
-          "product-name": "PluginSettings",
+          "package": "ProviderPlugin",
+          "product-name": "ProviderPlugin",
           "build-phase": {
             "build-phase": "frameworks"
           }
         },
         {
-          "package": "PluginSettingsToolbar",
-          "product-name": "PluginSettingsToolbar",
+          "package": "ProviderScene",
+          "product-name": "ProviderScene",
+          "build-phase": {
+            "build-phase": "frameworks"
+          }
+        },
+        {
+          "package": "PluginVideoRepository",
+          "product-name": "PluginVideoRepository",
+          "build-phase": {
+            "build-phase": "frameworks"
+          }
+        },
+        {
+          "package": "PluginVideoPlayback",
+          "product-name": "PluginVideoPlayback",
           "build-phase": {
             "build-phase": "frameworks"
           }
@@ -473,48 +384,6 @@
         {
           "package": "PluginVideoLibrary",
           "product-name": "PluginVideoLibrary",
-          "build-phase": {
-            "build-phase": "frameworks"
-          }
-        },
-        {
-          "package": "PluginiOSPlayback",
-          "product-name": "PluginiOSPlayback",
-          "build-phase": {
-            "build-phase": "frameworks"
-          }
-        },
-        {
-          "package": "ProviderReelPod",
-          "product-name": "ProviderReelPod",
-          "build-phase": {
-            "build-phase": "frameworks"
-          }
-        },
-        {
-          "package": "ReelPodCoreKit",
-          "product-name": "ReelPodCoreKit",
-          "build-phase": {
-            "build-phase": "frameworks"
-          }
-        },
-        {
-          "package": "ReelPodDomain",
-          "product-name": "ReelPodDomain",
-          "build-phase": {
-            "build-phase": "frameworks"
-          }
-        },
-        {
-          "package": "ReelPodSession",
-          "product-name": "ReelPodSession",
-          "build-phase": {
-            "build-phase": "frameworks"
-          }
-        },
-        {
-          "package": "SuperLogKit",
-          "product-name": "ReelPodSuperLogKit",
           "build-phase": {
             "build-phase": "frameworks"
           }

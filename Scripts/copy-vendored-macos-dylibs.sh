@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Copy vendored FFmpeg + libmpv dylibs into ReelPod.app/Contents/Frameworks and
+# Copy vendored libmpv + FFmpeg dylibs into ReelPod.app/Contents/Frameworks and
 # sign them with the same identity Xcode selected for the app archive. Unsigned
 # or differently-signed nested dylibs can make TestFlight/App Store builds open
 # as "damaged" even when local Debug runs work.
@@ -17,7 +17,6 @@ if [[ "${CODE_SIGNING_ALLOWED:-YES}" == "NO" ]]; then
 fi
 
 FRAMEWORKS_DIR="${BUILT_PRODUCTS_DIR}/${FRAMEWORKS_FOLDER_PATH}"
-FFMPEG_DYLIBS_DIR="${SRCROOT}/Packages/PluginHEVCDecoder/Sources/FFmpegC/dylibs"
 MPV_DYLIBS_DIR="${SRCROOT}/Packages/MPVKit/Sources/MPVC/dylibs"
 SIGN_IDENTITY="${EXPANDED_CODE_SIGN_IDENTITY:-${CODE_SIGN_IDENTITY:-}}"
 APP_MIN_OS="${MACOSX_DEPLOYMENT_TARGET:-}"
@@ -48,7 +47,6 @@ copy_dylibs_from() {
   echo "Copied ${#dylibs[@]} ${label} dylibs to ${FRAMEWORKS_DIR}"
 }
 
-copy_dylibs_from "${FFMPEG_DYLIBS_DIR}" "FFmpeg"
 copy_dylibs_from "${MPV_DYLIBS_DIR}" "mpv"
 
 CHECK_SCRIPT="${SRCROOT}/Scripts/check-vendored-macos-dylibs.sh"

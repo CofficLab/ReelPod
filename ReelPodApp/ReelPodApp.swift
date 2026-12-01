@@ -1,12 +1,7 @@
 import LumiFactory
 import SwiftUI
 
-/// 应用入口：按平台选择对应的实现。
-/// - macOS: ReelPodMacApp
-/// - iOS / iPadOS: ReelPodIOSApp
-///
-/// delegate adaptor 必须挂在 @main 根 App 上：SwiftUI 只为根 App 安装
-/// NSApplicationDelegateAdaptor，嵌套 App 结构体上的 adaptor 不会生效。
+/// 应用入口：macOS 使用共享窗口场景，iOS 使用单一主窗口。
 @main
 struct ReelPodApp: App {
     #if os(macOS)
@@ -23,9 +18,11 @@ struct ReelPodApp: App {
 
     var body: some Scene {
         #if os(macOS)
-        ReelPodMacApp().body
+        HostMacScenes(bootstrapper: ReelPodAssembly.bootstrapper).body
         #else
-        ReelPodIOSApp().body
+        WindowGroup("ReelPod", id: ReelPodManifest.mainWindowID) {
+            HostRootWindowView(bootstrapper: ReelPodAssembly.bootstrapper)
+        }
         #endif
     }
 }

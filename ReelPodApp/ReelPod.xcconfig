@@ -8,7 +8,6 @@
 //
 
 #include "../Config/App-Shared.xcconfig"
-#include "../Config/ReelPod-macOS-Linking.xcconfig"
 
 // 平台与部署目标
 SUPPORTED_PLATFORMS = iphoneos iphonesimulator macosx

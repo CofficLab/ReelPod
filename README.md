@@ -1,12 +1,12 @@
 # ReelPod
 
 ReelPod 是从 [GameFactory](https://github.com/CofficLab/GameFactory) 中提取出来的独立 App 工程。
-macOS 使用 FFmpeg/mpv，iOS 使用 AVPlayer 链路；装配沿用 LumiFactory（`HostManifest` +
-`KernelBootstrapper`）。
+视频库与播放器沿用 Cisum 的视频插件栈：macOS 使用 FFmpeg/mpv，iOS 使用 AVPlayer 链路；
+装配沿用 LumiFactory（`HostManifest` + `KernelBootstrapper`）。
 
 ## 结构
 
-- `ReelPodApp/`：App 薄壳（`ReelPodManifest`、平台入口、窗口/页面壳）
+- `ReelPodApp/`：App 薄壳（`ReelPodManifest`、平台入口、宿主 Provider 接线）
 - `ReelPodUITests/`：UI 测试
 - `Packages/`：ReelPod 业务与播放相关 Swift 包（含 vendored FFmpeg/mpv dylib）
 - `Config/`：xcconfig 共享配置

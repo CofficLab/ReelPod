@@ -9,7 +9,6 @@ if [[ "$#" -gt 0 ]]; then
   DYLIB_DIRS=("$@")
 else
   DYLIB_DIRS=(
-    "${ROOT_DIR}/Packages/PluginHEVCDecoder/Sources/FFmpegC/dylibs"
     "${ROOT_DIR}/Packages/MPVKit/Sources/MPVC/dylibs"
   )
 fi
