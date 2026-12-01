@@ -1,48 +1,124 @@
 # ReelPod
 
-ReelPod 是从 [GameFactory](https://github.com/CofficLab/GameFactory) 中提取出来的独立 App 工程。
-视频库与播放器沿用 Cisum 的视频插件栈：macOS 使用 FFmpeg/mpv，iOS 使用 AVPlayer 链路；
-装配沿用 LumiFactory（`HostManifest` + `KernelBootstrapper`）。
+ReelPod is a local-first video library and player for macOS and iOS. It scans your own folders, helps you organize and rediscover clips, and plays them with native playback engines inside a plugin-driven application built on LumiFactory.
 
-## 结构
+📖 English | [中文版](README_zh.md)
 
-- `ReelPodApp/`：App 薄壳（`ReelPodManifest`、平台入口、宿主 Provider 接线）
-- `ReelPodUITests/`：UI 测试
-- `Packages/`：ReelPod 业务与播放相关 Swift 包（含 vendored FFmpeg/mpv dylib）
-- `Config/`：xcconfig 共享配置
-- `Scripts/`：构建期拷贝并签名 vendored dylib
-- `.github/`：版本 bump 与 GitHub Release 工作流
+[![Swift](https://img.shields.io/badge/Swift-6.0+-orange.svg)](https://swift.org)
+[![macOS](https://img.shields.io/badge/macOS-15.0+-blue.svg)](https://developer.apple.com/macos/)
+[![iOS](https://img.shields.io/badge/iOS-18.0+-lightgrey.svg)](https://developer.apple.com/ios/)
+[![License](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/CofficLab/ReelPod?label=release&color=blue)](https://github.com/CofficLab/ReelPod/releases)
 
-## 构建
+## Features
 
-```bash
-xcodebuild -project ReelPod.xcodeproj -scheme ReelPod -configuration Debug -destination 'platform=macOS' build
+- **Folder-based library** — point ReelPod at local folders and keep video metadata, tags, ratings, and playback progress next to your files.
+- **Scene-gated video UI** — the video library takes over the main window while the scene is active and restores the shared shell when it is not.
+- **Organization tools** — search, scopes, folders, tags, favorites, sorting, grid/list layouts, an inspector, and a continue-watching queue.
+- **Overlay player** — a resizable player overlay with resume position, queue navigation, playback speed, and a mini player.
+- **Native playback engines** — FFmpeg/mpv through MPVKit on macOS, and AVPlayer plus a Hardware HEVC path on iOS.
+- **Shared LumiFactory shell** — toolbar, settings, plugin manager, about, and theme infrastructure come from the shared host instead of app-specific copies.
+
+## Download
+
+Download the latest release from the [Releases](https://github.com/CofficLab/ReelPod/releases) page.
+
+## Architecture
+
+```mermaid
+graph TB
+    APP[ReelPodApp<br/>App entry]
+    FL[LumiFactory<br/>Host manifest + kernel bootstrap]
+    K[KernelCore<br/>Provider registry + plugin lifecycle]
+    PF[Provider* packages<br/>Shared capability contracts]
+    PL[Plugin* packages<br/>Video features]
+    UI[WorkbenchRootView + LumiUI<br/>Shared shell and design system]
+
+    APP --> FL
+    FL --> K
+    FL --> PF
+    FL --> PL
+    K --> PF
+    K --> PL
+    FL --> UI
+    PL --> UI
 ```
 
-版本号位于 `ReelPod.xcodeproj/project.xcproj`（`MARKETING_VERSION` /
-`CURRENT_PROJECT_VERSION`），由 CI 统一维护，不写在 xcconfig 中。
+- **ReelPodApp** is the application entry point. [`ReelPodManifest`](ReelPodApp/ReelPodManifest.swift) declares the host identity, plugins, storage, and scene wiring; [`ReelPodHostProviders`](ReelPodApp/ReelPodHostProviders.swift) registers the app-domain providers.
+- **LumiFactory** assembles the shared root view, settings window, plugin lifecycle, and platform scenes.
+- **KernelCore** provides typed provider registration/resolution and plugin lifecycle management.
+- **Provider packages** define contracts for video repositories, playback, scenes, plugins, and storage.
+- **Plugin packages** implement the video library, repository scanner, and playback engines.
+- **WorkbenchRootView and LumiUI** provide the shared toolbar, content area, and design system.
 
-## 分支与 CI
+### Video stack
 
-分支模型与 CofficLab/Cisum 一致：`dev` 用于日常开发，`main` 只接收发布合并，
-可选的 `pre` 用于 beta 预发布。CI 不执行构建或测试，只维护版本号和 GitHub Release。
+The video feature set is shared with Cisum and split into three plugins:
 
-- **dev**：功能与修复分支合并到此；push 不触发发布。
-- **main**：push 后 `Bump` 按 Conventional Commits 计算版本，写入
-  `project.xcproj` 的版本号与构建号，提交并推送 `v*` tag；随后 `Release`
-  生成 changelog 并发布正式 Release。
-- **pre**（可选）：push 后 `Pre Bump` 生成 `p*` tag 并回写版本，`Pre Release`
-  发布预发布版本，同时把 `dev` rebase 到 `pre`。
+- [`PluginVideoRepository`](Packages/PluginVideoRepository) — scans folders, persists metadata, and exposes `VideoRepositoryProviding`.
+- [`PluginVideoLibrary`](Packages/PluginVideoLibrary) — contributes the scene-gated library page and the macOS player overlay.
+- [`PluginVideoPlayback`](Packages/PluginVideoPlayback) — selects the playback engine and exposes `VideoPlaybackProviding`.
 
-首次推送到 GitHub 前需先创建远程仓库（例如 `CofficLab/ReelPod`），然后：
+Platform playback is provided by [`MPVKit`](Packages/MPVKit) on macOS and [`HEVCDecoder`](Packages/HEVCDecoder) on iOS. Vendored FFmpeg/mpv dylibs are copied into the app bundle by [`copy-vendored-macos-dylibs.sh`](Scripts/copy-vendored-macos-dylibs.sh) during signed macOS builds.
+
+## Requirements
+
+- macOS 15.0 or later
+- iOS 18.0 or later
+- Xcode 27.2 or later. The project uses Xcode's JSON project format (`project.xcproj`).
+- Swift 6.0 or later
+
+## Build and run
+
+### Open in Xcode
 
 ```bash
-git remote add origin https://github.com/CofficLab/ReelPod.git
-git push -u origin main dev
+git clone https://github.com/CofficLab/ReelPod.git
+cd ReelPod
+open ReelPod.xcodeproj
 ```
 
-第一次向 `main` 合并后 CI 会自动 bump 到下一个版本并发布 Release。
+Select the **ReelPod** scheme, then build and run with ⌘B / ⌘R. On first launch, choose or import a folder to build your library.
 
-## 许可证
+### Build from the command line
 
-见 [LICENSE](LICENSE)。
+For a reproducible local Debug build using the checked-in package resolutions:
+
+```bash
+xcodebuild \
+  -project ReelPod.xcodeproj \
+  -scheme ReelPod \
+  -configuration Debug \
+  -destination 'platform=macOS' \
+  -disableAutomaticPackageResolution \
+  -onlyUsePackageVersionsFromResolvedFile \
+  build
+```
+
+Package tests are run from their individual package directories, for example:
+
+```bash
+swift test --package-path Packages/PluginVideoRepository
+swift test --package-path Packages/PluginVideoLibrary
+swift test --package-path Packages/PluginVideoPlayback
+```
+
+There is no root `Package.swift`; the application is built through `ReelPod.xcodeproj`, while the reusable components are Swift packages under [`Packages/`](Packages/).
+
+> A build with `CODE_SIGNING_ALLOWED=NO` skips the vendored-dylib copy phase. Use a normally signed Xcode build to run the app with MPV/FFmpeg playback.
+
+## Branches and CI
+
+The branch model matches CofficLab/Cisum: `dev` is for day-to-day development, `main` receives release merges, and an optional `pre` branch is available for betas. CI does not build or test the app; it only maintains version numbers and GitHub Releases.
+
+- **dev** — features and fixes are merged here; pushes do not publish a release.
+- **main** — a push runs **Bump**, which calculates the next version from Conventional Commits, updates `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `project.xcproj`, commits, pushes a `v*` tag, and then lets **Release** publish the changelog and GitHub Release.
+- **pre** (optional) — a push runs **Pre Bump** to create a `p*` tag and rebase `dev` onto `pre`; **Pre Release** publishes the prerelease.
+
+## Contributing
+
+Issues and pull requests are welcome at [CofficLab/ReelPod](https://github.com/CofficLab/ReelPod). Branch from `dev` and target `dev` with your pull request.
+
+## License
+
+This project is licensed under the GNU General Public License v3.0. See [LICENSE](LICENSE) for details.
