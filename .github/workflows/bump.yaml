@@ -1,0 +1,83 @@
+name: Bump
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bump-main
+  cancel-in-progress: false
+
+env:
+  tag: ${{ github.event.head_commit.id }}
+
+jobs:
+  bump:
+    if: "${{ !contains(github.event.head_commit.message, 'ci: bump to ') }}"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
+      - name: Calculate Next Version
+        id: version
+        run: |
+          chmod +x .github/scripts/bump-version.sh
+          chmod +x .github/scripts/calculate-version.sh
+
+          LAST_TAG=$(git describe --tags --match "v*" --abbrev=0 2>/dev/null || echo "v0.0.0")
+          LAST_TAG="${LAST_TAG#v}"
+
+          NEW_VERSION=$(.github/scripts/calculate-version.sh)
+          echo "new_version=$NEW_VERSION" >> "$GITHUB_OUTPUT"
+          echo "prev_version=$LAST_TAG" >> "$GITHUB_OUTPUT"
+          echo "New Version: $NEW_VERSION"
+
+      - name: Update Xcode Project Version
+        env:
+          VERSION: ${{ steps.version.outputs.new_version }}
+        run: |
+          source .github/scripts/xcode-project.sh
+          PROJECT_FILE=$(xcode_project_file "$(pwd)")
+          PREVIOUS=$(xcode_project_setting "$PROJECT_FILE" MARKETING_VERSION)
+          xcode_project_set_setting "$PROJECT_FILE" MARKETING_VERSION "$PREVIOUS" "$VERSION"
+
+      - name: Update Build Number
+        run: |
+          chmod +x .github/scripts/bump-build-number.sh
+          ./.github/scripts/bump-build-number.sh
+
+      - name: Generate Tag
+        run: |
+          echo "tag=v${{ steps.version.outputs.new_version }}" >> "$GITHUB_ENV"
+
+      - name: Commit, Tag and Push
+        uses: stefanzweifel/git-auto-commit-action@v4
+        with:
+          commit_message: "ci: bump to ${{ steps.version.outputs.new_version }}"
+          commit_user_name: GitHub Action
+          tagging_message: ${{ env.tag }}
+          push_options: "--tags"
+          branch: ${{ github.ref_name }}
+
+      - name: Output Summary
+        if: always()
+        run: |
+          source .github/scripts/xcode-project.sh
+          PROJECT_FILE=$(xcode_project_file "$(pwd)")
+          NEW_BUILD=$(xcode_project_setting "$PROJECT_FILE" CURRENT_PROJECT_VERSION)
+
+          echo "## ✅ 版本 Bump 完成" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "| 项目 | 详情 |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| :--- | :--- |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| **版本变化** | \`${{ steps.version.outputs.prev_version }}\` → \`${{ steps.version.outputs.new_version }}\` |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| **构建号** | \`$NEW_BUILD\` |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| **Git 标签** | \`v${{ steps.version.outputs.new_version }}\` |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| **分支** | \`${{ github.ref_name }}\` |" >> "$GITHUB_STEP_SUMMARY"

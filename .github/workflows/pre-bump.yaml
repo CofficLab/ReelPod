@@ -1,0 +1,145 @@
+name: Pre Bump
+
+on:
+  push:
+    branches:
+      - pre
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      semver: ${{ steps.version.outputs.semver }}
+      increment: ${{ steps.version.outputs.increment }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Calculate New Version
+        id: version
+        run: |
+          chmod +x .github/scripts/bump-version.sh
+          chmod +x .github/scripts/calculate-version.sh
+          chmod +x .github/scripts/xcode-project.sh
+
+          INCREMENT=$(./.github/scripts/bump-version.sh)
+          VERSION=$(./.github/scripts/calculate-version.sh)
+          TAG_VERSION="p${VERSION}"
+
+          echo "version=$TAG_VERSION" >> "$GITHUB_OUTPUT"
+          echo "semver=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "increment=$INCREMENT" >> "$GITHUB_OUTPUT"
+          echo "📦 Version Increment: $INCREMENT"
+          echo "🏷️  New Version: $VERSION"
+          echo "🔖 Tag Version: $TAG_VERSION"
+
+      - name: Update Xcode Project Version
+        env:
+          VERSION: ${{ steps.version.outputs.semver }}
+        run: |
+          source .github/scripts/xcode-project.sh
+          PROJECT_FILE=$(xcode_project_file "$(pwd)")
+          PREVIOUS=$(xcode_project_setting "$PROJECT_FILE" MARKETING_VERSION)
+          xcode_project_set_setting "$PROJECT_FILE" MARKETING_VERSION "$PREVIOUS" "$VERSION"
+
+      - name: Show Change Summary
+        run: |
+          echo "### 🎯 版本更新信息 (Pre-release)" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **增量类型**: ${{ steps.version.outputs.increment }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **版本号**: ${{ steps.version.outputs.version }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "### 📝 自上次标签以来的提交:" >> "$GITHUB_STEP_SUMMARY"
+          git log $(git describe --tags --abbrev=0 --match 'p*' 2>/dev/null || git describe --tags --abbrev=0 2>/dev/null || echo "p0.0.0")..HEAD --pretty=format:'- %s' | head -20 >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify Version Update
+        env:
+          EXPECTED_VERSION: ${{ steps.version.outputs.semver }}
+        run: |
+          source .github/scripts/xcode-project.sh
+
+          projectFile=$(xcode_project_file "$(pwd)")
+          echo "📁 Project file: $projectFile"
+
+          updatedVersion=$(xcode_project_setting "$projectFile" MARKETING_VERSION)
+          echo "✅ 验证版本号: $updatedVersion"
+
+          if [ "$updatedVersion" != "$EXPECTED_VERSION" ]; then
+            echo "Error: 项目版本号未更新到 $EXPECTED_VERSION" >&2
+            exit 1
+          fi
+
+          git status
+
+      - name: Update Build Number
+        run: |
+          chmod +x .github/scripts/bump-build-number.sh
+          ./.github/scripts/bump-build-number.sh
+
+      - name: Generate Tag
+        env:
+          BETA_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          source .github/scripts/xcode-project.sh
+
+          projectFile=$(xcode_project_file "$(pwd)")
+          BUILD=$(xcode_project_setting "$projectFile" CURRENT_PROJECT_VERSION)
+
+          echo "🏷️  Tag: $BETA_VERSION"
+          echo "🔢 Build: $BUILD"
+          echo "build=$BUILD" >> "$GITHUB_ENV"
+
+      - name: Commit Version Bump
+        uses: stefanzweifel/git-auto-commit-action@v4
+        with:
+          commit_message: "ci: bump a new beta version"
+          commit_user_name: GitHub Action
+
+      - name: Create and Push Tag
+        env:
+          BETA_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          git fetch origin pre
+          git checkout pre
+          git pull --ff-only origin pre
+
+          TAG="$BETA_VERSION"
+          echo "🏷️  Creating tag: $TAG"
+
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            echo "Tag $TAG already exists, skipping creation" >&2
+          else
+            git tag -a "$TAG" -m "Release $TAG"
+          fi
+
+          git push origin "refs/tags/$TAG"
+          echo "✅ Tag pushed: $TAG"
+
+  rebase:
+    needs:
+      - bump
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout dev
+        uses: actions/checkout@v4
+        with:
+          ref: dev
+      - name: Fetch pre
+        run: git fetch origin pre
+      - name: Rebase dev on pre
+        continue-on-error: true
+        run: git rebase origin/pre
+      - name: Push Rebased dev
+        continue-on-error: true
+        run: git push origin dev
