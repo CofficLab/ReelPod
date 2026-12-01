@@ -1,0 +1,54 @@
+//
+// ReelPod.xcconfig
+// ReelPod universal target（Debug 与 Release 共用）。
+//
+// macOS 使用 FFmpeg/mpv，iOS 使用 ReelPodFactoryiOS 的 AVPlayer 链路。
+// 版本号（MARKETING_VERSION / CURRENT_PROJECT_VERSION）由
+// ReelPod.xcodeproj/project.xcproj 持有，由 CI 统一 bump。
+//
+
+#include "../Config/App-Shared.xcconfig"
+#include "../Config/ReelPod-macOS-Linking.xcconfig"
+
+// 平台与部署目标
+SUPPORTED_PLATFORMS = iphoneos iphonesimulator macosx
+MACOSX_DEPLOYMENT_TARGET = 15.0
+// ReelPod 依赖的 SwiftPM 包要求 iOS 18；target 级 SUPPORTED_PLATFORMS
+// 仍含 iphoneos/iphonesimulator，Xcode 会对 iOS 平台做包最低版本校验，必须显式声明，
+// 否则按默认 12.0 校验失败（"this target supports 12.0"）。
+IPHONEOS_DEPLOYMENT_TARGET = 18.0
+// 关闭 Apple Silicon Mac 运行 iOS app 的兼容性：ReelPod 链接了 MobileVLCKit
+// 等 iOS-only 框架，macOS 上不存在，会触发 App Store Connect ITMS-90863 警告。
+SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO
+COMBINE_HIDPI_IMAGES = YES
+
+// 架构：仅 arm64（vendored libmpv/FFmpeg dylibs 为 arm64-only，排除 x86_64；
+// 与迁移前 ReelPod.xcodeproj 的 EXCLUDED_ARCHS 保持一致）
+EXCLUDED_ARCHS[sdk=macosx*] = x86_64
+
+// 产品身份
+PRODUCT_BUNDLE_IDENTIFIER = com.coffic.reelpod
+INFOPLIST_KEY_CFBundleDisplayName = ReelPod
+PRODUCT_NAME = $(TARGET_NAME)
+
+// 应用图标（Assets.xcassets/AppIcon.appiconset）
+ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
+
+// Info.plist（含视频文件关联类型，自动生成 + 显式补充）
+INFOPLIST_FILE = ReelPodApp/Info.plist
+GENERATE_INFOPLIST_FILE = YES
+INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.video
+// 出口合规豁免（ITSAppUsesNonExemptEncryption=NO）由 Config/App-Shared.xcconfig 统一提供，无需在此重复
+
+// 权限与沙盒
+CODE_SIGN_ENTITLEMENTS[sdk=macosx*] = ReelPodApp/App.entitlements
+CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*] = ReelPodApp/App-iOS.entitlements
+CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*] = ReelPodApp/App-iOS.entitlements
+ENABLE_APP_SANDBOX = YES
+ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES
+ENABLE_USER_SELECTED_FILES = readwrite
+
+// 运行时路径：macOS vendored dylibs 在 Contents/Frameworks，iOS Frameworks 在 App.app/Frameworks。
+LD_RUNPATH_SEARCH_PATHS[sdk=macosx*] = @executable_path/../Frameworks
+LD_RUNPATH_SEARCH_PATHS[sdk=iphoneos*] = @executable_path/Frameworks
+LD_RUNPATH_SEARCH_PATHS[sdk=iphonesimulator*] = @executable_path/Frameworks

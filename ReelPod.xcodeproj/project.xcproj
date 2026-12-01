@@ -1,0 +1,540 @@
+{
+  "default-configuration": "Release",
+  "configurations": [
+    {
+      "name": "Debug",
+      "file": "Project-Debug.xcconfig"
+    },
+    {
+      "name": "Release",
+      "file": "Project-Release.xcconfig"
+    }
+  ],
+  "localizations": {
+    "development": "en",
+    "supported": [
+      "Base",
+      "zh-HK",
+      "zh-Hans",
+      "zh-Hant"
+    ]
+  },
+  "packages": [
+    {
+      "kind": "remote",
+      "repository": "https://github.com/lumi-softworks/LumiFactory.git",
+      "version": {
+        "up-to-next-major-version": "1.7.2"
+      }
+    },
+    {
+      "kind": "remote",
+      "repository": "https://github.com/lumi-softworks/LumiUI.git",
+      "version": {
+        "up-to-next-major-version": "1.18.1"
+      }
+    },
+    {
+      "kind": "remote",
+      "repository": "https://github.com/lumi-softworks/LumiSettings.git",
+      "version": {
+        "up-to-next-major-version": "1.1.2"
+      }
+    },
+    {
+      "kind": "remote",
+      "repository": "https://github.com/lumi-softworks/LumiPluginCommand.git",
+      "version": {
+        "up-to-next-major-version": "1.0.2"
+      }
+    },
+    {
+      "kind": "remote",
+      "repository": "https://github.com/lumi-softworks/LumiPluginActivityBar.git",
+      "version": {
+        "up-to-next-major-version": "1.0.5"
+      }
+    },
+    {
+      "kind": "remote",
+      "repository": "https://github.com/lumi-softworks/LumiKernel.git",
+      "version": {
+        "up-to-next-major-version": "1.1.1"
+      }
+    },
+    {
+      "kind": "remote",
+      "repository": "https://github.com/lumi-softworks/LumiProviders.git",
+      "version": {
+        "up-to-next-major-version": "1.26.0"
+      }
+    },
+    {
+      "kind": "remote",
+      "repository": "https://github.com/lumi-softworks/LumiPluginRootView.git",
+      "version": {
+        "up-to-next-major-version": "1.3.2"
+      }
+    },
+    {
+      "kind": "remote",
+      "repository": "https://github.com/lumi-softworks/LumiPluginSettingView.git",
+      "version": {
+        "up-to-next-major-version": "1.0.4"
+      }
+    },
+    {
+      "kind": "remote",
+      "repository": "https://github.com/lumi-softworks/LumiPluginSettingGeneral.git",
+      "version": {
+        "up-to-next-major-version": "1.3.0"
+      }
+    },
+    {
+      "kind": "remote",
+      "repository": "https://github.com/lumi-softworks/LumiPluginThemePack.git",
+      "version": {
+        "up-to-next-major-version": "1.2.2"
+      }
+    },
+    {
+      "kind": "remote",
+      "repository": "https://github.com/lumi-softworks/LumiPluginPluginManager.git",
+      "version": {
+        "up-to-next-major-version": "1.7.1"
+      }
+    },
+    {
+      "kind": "remote",
+      "repository": "https://github.com/lumi-softworks/LumiPluginAbout.git",
+      "version": {
+        "up-to-next-major-version": "3.0.4"
+      }
+    },
+    {
+      "kind": "remote",
+      "repository": "https://github.com/lumi-softworks/LumiPluginToast.git",
+      "version": {
+        "up-to-next-major-version": "1.2.4"
+      }
+    },
+    {
+      "kind": "local",
+      "path": "Packages/ReelPodCoreKit"
+    },
+    {
+      "kind": "local",
+      "path": "Packages/ReelPodDomain"
+    },
+    {
+      "kind": "local",
+      "path": "Packages/ReelPodSession"
+    },
+    {
+      "kind": "local",
+      "path": "Packages/ProviderReelPod"
+    },
+    {
+      "kind": "local",
+      "path": "Packages/SuperLogKit"
+    },
+    {
+      "kind": "local",
+      "path": "Packages/PluginReelPodStorage"
+    },
+    {
+      "kind": "local",
+      "path": "Packages/PluginRepository"
+    },
+    {
+      "kind": "local",
+      "path": "Packages/PluginSettings"
+    },
+    {
+      "kind": "local",
+      "path": "Packages/PluginHEVCDecoder"
+    },
+    {
+      "kind": "local",
+      "path": "Packages/PluginPlayback"
+    },
+    {
+      "kind": "local",
+      "path": "Packages/PluginRepositoryBrowser"
+    },
+    {
+      "kind": "local",
+      "path": "Packages/PluginOpenCurrentFileLocation"
+    },
+    {
+      "kind": "local",
+      "path": "Packages/PluginSettingsToolbar"
+    },
+    {
+      "kind": "local",
+      "path": "Packages/PluginiOSPlayback"
+    },
+    {
+      "kind": "local",
+      "path": "Packages/PluginVideoLibrary"
+    },
+    {
+      "kind": "remote",
+      "repository": "https://github.com/lumi-softworks/LumiThemePack.git",
+      "version": {
+        "up-to-next-major-version": "1.0.13"
+      }
+    }
+  ],
+  "files": [
+    {
+      "kind": "folder",
+      "path": "ReelPodApp",
+      "target-membership": [
+        "ReelPod"
+      ],
+      "membership-exceptions": [
+        {
+          "target": "ReelPod",
+          "exclusions": [
+            "Info.plist"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "<PRODUCTS>/ReelPod.app",
+      "id": "RP0000000000000000000002",
+      "type": "wrapper.application",
+      "index": false
+    },
+    {
+      "kind": "group",
+      "name": "Frameworks"
+    },
+    {
+      "path": "Config/Project-Debug.xcconfig",
+      "index": true
+    },
+    {
+      "path": "Config/Project-Release.xcconfig",
+      "index": true
+    },
+    {
+      "path": "ReelPodApp/ReelPod.xcconfig",
+      "index": true
+    },
+    {
+      "path": "<PRODUCTS>/ReelPodUITests.xctest",
+      "id": "C10000000000000000000002",
+      "type": "wrapper.cfbundle",
+      "index": false
+    },
+    {
+      "kind": "folder",
+      "path": "ReelPodUITests",
+      "target-membership": [
+        "ReelPodUITests"
+      ]
+    }
+  ],
+  "targets": [
+    {
+      "name": "ReelPodUITests",
+      "id": "C10000000000000000000001",
+      "product": "ReelPodUITests.xctest",
+      "product-type": "bundle.ui-testing",
+      "test-host-target": "ReelPod",
+      "dependencies": [
+        "ReelPod"
+      ],
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources"
+      ],
+      "build-settings": {
+        "CODE_SIGN_IDENTITY": "Apple Development",
+        "CODE_SIGN_STYLE": "Automatic",
+        "DEVELOPMENT_TEAM": "Y6HZ9JJYV6",
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "IPHONEOS_DEPLOYMENT_TARGET": "18.0",
+        "MACOSX_DEPLOYMENT_TARGET": "15.0",
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.coffic.reelpod.uitests",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SUPPORTED_PLATFORMS": "iphonesimulator macosx",
+        "SWIFT_VERSION": "5.0",
+        "TARGETED_DEVICE_FAMILY": "1,2",
+        "TEST_TARGET_NAME": "ReelPod"
+      }
+    },
+    {
+      "name": "ReelPod",
+      "id": "RP0000000000000000000009",
+      "product": "ReelPod.app",
+      "product-type": "application",
+      "specialized-configurations": [
+        {
+          "name": "Debug",
+          "file": "ReelPod.xcconfig"
+        },
+        {
+          "name": "Release",
+          "file": "ReelPod.xcconfig"
+        }
+      ],
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        {
+          "kind": "script",
+          "name": "Run Script",
+          "log-environment-variables": true,
+          "input-paths": [
+            "${SRCROOT}/Scripts/copy-vendored-macos-dylibs.sh"
+          ],
+          "output-paths": [
+            "$(DERIVED_FILE_DIR)/vendored-dylibs.stamp"
+          ],
+          "shell": "/bin/sh",
+          "script": "\"${SRCROOT}/Scripts/copy-vendored-macos-dylibs.sh\"\n"
+        },
+        "resources"
+      ],
+      "package-product-members": [
+        {
+          "package": "LumiFactory",
+          "product-name": "LumiFactory",
+          "build-phase": {
+            "build-phase": "frameworks"
+          }
+        },
+        {
+          "package": "LumiKernel",
+          "product-name": "KernelCore",
+          "build-phase": {
+            "build-phase": "frameworks"
+          }
+        },
+        {
+          "package": "LumiPluginAbout",
+          "product-name": "PluginAbout",
+          "build-phase": {
+            "build-phase": "frameworks"
+          }
+        },
+        {
+          "package": "LumiPluginCommand",
+          "product-name": "PluginCommand",
+          "build-phase": {
+            "build-phase": "frameworks"
+          }
+        },
+        {
+          "package": "LumiPluginPluginManager",
+          "product-name": "PluginPluginManager",
+          "build-phase": {
+            "build-phase": "frameworks"
+          }
+        },
+        {
+          "package": "LumiPluginSettingGeneral",
+          "product-name": "PluginSettingGeneral",
+          "build-phase": {
+            "build-phase": "frameworks"
+          }
+        },
+        {
+          "package": "LumiPluginSettingView",
+          "product-name": "PluginSettingView",
+          "build-phase": {
+            "build-phase": "frameworks"
+          }
+        },
+        {
+          "package": "LumiPluginThemePack",
+          "product-name": "PluginThemePack",
+          "build-phase": {
+            "build-phase": "frameworks"
+          }
+        },
+        {
+          "package": "LumiPluginToast",
+          "product-name": "PluginToast",
+          "build-phase": {
+            "build-phase": "frameworks"
+          }
+        },
+        {
+          "package": "LumiProviders",
+          "product-name": "ProviderStorage",
+          "build-phase": {
+            "build-phase": "frameworks"
+          }
+        },
+        {
+          "package": "LumiProviders",
+          "product-name": "ProviderTheme",
+          "build-phase": {
+            "build-phase": "frameworks"
+          }
+        },
+        {
+          "package": "LumiProviders",
+          "product-name": "ProviderToast",
+          "build-phase": {
+            "build-phase": "frameworks"
+          }
+        },
+        {
+          "package": "LumiProviders",
+          "product-name": "ProviderUninstall",
+          "build-phase": {
+            "build-phase": "frameworks"
+          }
+        },
+        {
+          "package": "LumiSettings",
+          "product-name": "ProviderSettingView",
+          "build-phase": {
+            "build-phase": "frameworks"
+          }
+        },
+        {
+          "package": "LumiThemePack",
+          "product-name": "LumiThemePack",
+          "build-phase": {
+            "build-phase": "frameworks"
+          }
+        },
+        {
+          "package": "LumiUI",
+          "product-name": "LumiUI",
+          "build-phase": {
+            "build-phase": "frameworks"
+          }
+        },
+        {
+          "package": "PluginHEVCDecoder",
+          "product-name": "PluginHEVCDecoder",
+          "build-phase": {
+            "build-phase": "frameworks"
+          }
+        },
+        {
+          "package": "PluginOpenCurrentFileLocation",
+          "product-name": "PluginOpenCurrentFileLocation",
+          "build-phase": {
+            "build-phase": "frameworks"
+          }
+        },
+        {
+          "package": "PluginPlayback",
+          "product-name": "PluginPlayback",
+          "build-phase": {
+            "build-phase": "frameworks"
+          }
+        },
+        {
+          "package": "PluginReelPodStorage",
+          "product-name": "PluginReelPodStorage",
+          "build-phase": {
+            "build-phase": "frameworks"
+          }
+        },
+        {
+          "package": "PluginRepository",
+          "product-name": "PluginRepository",
+          "build-phase": {
+            "build-phase": "frameworks"
+          }
+        },
+        {
+          "package": "PluginRepositoryBrowser",
+          "product-name": "PluginRepositoryBrowser",
+          "build-phase": {
+            "build-phase": "frameworks"
+          }
+        },
+        {
+          "package": "PluginSettings",
+          "product-name": "PluginSettings",
+          "build-phase": {
+            "build-phase": "frameworks"
+          }
+        },
+        {
+          "package": "PluginSettingsToolbar",
+          "product-name": "PluginSettingsToolbar",
+          "build-phase": {
+            "build-phase": "frameworks"
+          }
+        },
+        {
+          "package": "PluginVideoLibrary",
+          "product-name": "PluginVideoLibrary",
+          "build-phase": {
+            "build-phase": "frameworks"
+          }
+        },
+        {
+          "package": "PluginiOSPlayback",
+          "product-name": "PluginiOSPlayback",
+          "build-phase": {
+            "build-phase": "frameworks"
+          }
+        },
+        {
+          "package": "ProviderReelPod",
+          "product-name": "ProviderReelPod",
+          "build-phase": {
+            "build-phase": "frameworks"
+          }
+        },
+        {
+          "package": "ReelPodCoreKit",
+          "product-name": "ReelPodCoreKit",
+          "build-phase": {
+            "build-phase": "frameworks"
+          }
+        },
+        {
+          "package": "ReelPodDomain",
+          "product-name": "ReelPodDomain",
+          "build-phase": {
+            "build-phase": "frameworks"
+          }
+        },
+        {
+          "package": "ReelPodSession",
+          "product-name": "ReelPodSession",
+          "build-phase": {
+            "build-phase": "frameworks"
+          }
+        },
+        {
+          "package": "SuperLogKit",
+          "product-name": "ReelPodSuperLogKit",
+          "build-phase": {
+            "build-phase": "frameworks"
+          }
+        }
+      ],
+      "build-settings": {
+        "INFOPLIST_KEY_CFBundleDisplayName": "ReelPod",
+        "INFOPLIST_KEY_LSApplicationCategoryType": "public.app-category.utilities",
+        "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator macosx",
+        "SUPPORTS_MACCATALYST": "NO",
+        "TARGETED_DEVICE_FAMILY": "1,2",
+        "MARKETING_VERSION": "1.2.51",
+        "CURRENT_PROJECT_VERSION": "66"
+      }
+    }
+  ],
+  "build-settings": {
+    "DEVELOPMENT_TEAM": "Y6HZ9JJYV6"
+  },
+  "products-group": [],
+  "last-upgrade": "26.2",
+  "last-swift-update": "26.2"
+}

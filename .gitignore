@@ -1,0 +1,44 @@
+# macOS / Xcode
+.DS_Store
+xcuserdata/
+*.xcuserstate
+DerivedData/
+.derivedData/
+build/
+build-reelpod/
+.build/
+Packages/*/build/
+Packages/*/Package.resolved
+
+# Compiled artifacts
+*.o
+*.a
+*.dylib
+*.so
+*.exe
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Vendored FFmpeg dylibs for HEVCDecoder (required to build, must be tracked)
+!Packages/PluginHEVCDecoder/Sources/FFmpegC/dylibs/
+!Packages/PluginHEVCDecoder/Sources/FFmpegC/dylibs/*.dylib
+
+# Vendored libmpv and transitive dylibs (required to build, must be tracked)
+!Packages/MPVKit/Sources/MPVC/dylibs/
+!Packages/MPVKit/Sources/MPVC/dylibs/*.dylib
+
+# Keep the workspace SPM lock file
+!ReelPod.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+
+# Xcode user state
+project.xcworkspace/xcuserdata/
+ReelPod.xcodeproj/project.xcworkspace/xcuserdata/
+
+# Misc
+.playground/
+timeline.xctimeline
+fastlane/test_output
+fastlane/report.xml
+fastlane/Preview.html
