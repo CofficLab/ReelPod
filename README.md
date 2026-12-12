@@ -17,7 +17,7 @@ ReelPod is a local-first video library and player for macOS and iOS. It scans yo
 - **Organization tools** — search, scopes, folders, tags, favorites, sorting, grid/list layouts, an inspector, and a continue-watching queue.
 - **Overlay player** — a resizable player overlay with resume position, queue navigation, playback speed, and a mini player.
 - **Native playback engines** — FFmpeg/mpv through MPVKit on macOS, and AVPlayer plus a Hardware HEVC path on iOS.
-- **Shared LumiFactory shell** — toolbar, settings, plugin manager, about, and theme infrastructure come from the shared host instead of app-specific copies.
+- **Shared LumiFactory shell** — toolbar, settings, plugin lifecycle, about, and theme infrastructure come from the shared host instead of app-specific copies.
 
 ## Download
 
@@ -58,6 +58,8 @@ The video feature set is shared with Cisum and split into three plugins:
 - [`PluginVideoRepository`](Packages/PluginVideoRepository) — scans folders, persists metadata, and exposes `VideoRepositoryProviding`.
 - [`PluginVideoLibrary`](Packages/PluginVideoLibrary) — contributes the scene-gated library page and the macOS player overlay.
 - [`PluginVideoPlayback`](Packages/PluginVideoPlayback) — selects the playback engine and exposes `VideoPlaybackProviding`.
+
+All three are host-required capabilities (kernel policy `.required`), so the app ships without user-facing plugin toggles: the video stack cannot be disabled, and no configurable plugins exist for the plugin manager to list.
 
 Platform playback is provided by [`MPVKit`](Packages/MPVKit) on macOS and [`HEVCDecoder`](Packages/HEVCDecoder) on iOS. Vendored FFmpeg/mpv dylibs are copied into the app bundle by [`copy-vendored-macos-dylibs.sh`](Scripts/copy-vendored-macos-dylibs.sh) during signed macOS builds.
 

@@ -26,6 +26,8 @@ public final class VideoLibraryPlugin: AsyncSuperPlugin, SuperLog {
     public static let shared = VideoLibraryPlugin()
     public let order = 12
     public let iconName = "film.stack"
+    /// 视频库是 ReelPod 唯一的内容页面：没有它，主窗口只剩空壳工具栏。
+    /// 因此策略为 `.required`，用户不可启停。
     public let metadata = PluginMetadata(
         id: "com.coffic.reelpod.plugin.video-library",
         name: String(localized: "Video Library", bundle: .module),
@@ -33,7 +35,7 @@ public final class VideoLibraryPlugin: AsyncSuperPlugin, SuperLog {
         version: "1.0.0",
         category: .feature,
         stage: .stable,
-        policy: .enabledByDefault,
+        policy: .required,
         permissions: []
     )
 

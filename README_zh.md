@@ -17,7 +17,7 @@ ReelPod 是一款面向 macOS 与 iOS 的本地视频库与播放器。它扫描
 - **整理工具** — 搜索、作用域、文件夹、标签、收藏、排序、网格/列表布局、检查器，以及继续观看队列。
 - **覆盖式播放器** — 可调整大小的播放器覆盖层，支持续播位置、队列切换、播放速度和迷你播放器。
 - **原生播放引擎** — macOS 通过 MPVKit 使用 FFmpeg/mpv，iOS 使用 AVPlayer 与硬件 HEVC 播放链路。
-- **共享 LumiFactory 外壳** — 工具栏、设置、插件管理器、关于页面和主题基础设施均来自共享宿主，而不是应用内复制一份。
+- **共享 LumiFactory 外壳** — 工具栏、设置、插件生命周期、关于页面和主题基础设施均来自共享宿主，而不是应用内复制一份。
 
 ## 下载
 
@@ -58,6 +58,8 @@ graph TB
 - [`PluginVideoRepository`](Packages/PluginVideoRepository)：扫描文件夹、持久化元数据，并暴露 `VideoRepositoryProviding`。
 - [`PluginVideoLibrary`](Packages/PluginVideoLibrary)：按场景贡献视频库页面和 macOS 播放器覆盖层。
 - [`PluginVideoPlayback`](Packages/PluginVideoPlayback)：选择播放引擎，并暴露 `VideoPlaybackProviding`。
+
+三者都是宿主必需能力（内核策略 `.required`），因此应用不提供面向用户的插件启停：视频技术栈不可被禁用，插件管理器也没有可配置插件可列出。
 
 平台播放分别由 macOS 上的 [`MPVKit`](Packages/MPVKit) 和 iOS 上的 [`HEVCDecoder`](Packages/HEVCDecoder) 提供。macOS 签名构建会通过 [`copy-vendored-macos-dylibs.sh`](Scripts/copy-vendored-macos-dylibs.sh) 将 vendored FFmpeg/mpv dylib 拷贝进 App 包。
 

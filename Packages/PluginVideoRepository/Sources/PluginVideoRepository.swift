@@ -20,6 +20,8 @@ public final class PluginVideoRepository: AsyncSuperPlugin {
     public static let shared = PluginVideoRepository()
     public let order = 10
     public let iconName = "externaldrive.badge.timemachine"
+    /// 仓库数据层是 ReelPod 的唯一数据来源：没有它，视频库页面无内容可展示。
+    /// 因此策略为 `.required`，用户不可启停。
     public let metadata = PluginMetadata(
         id: "com.coffic.reelpod.plugin.video-repository",
         name: "Video Repository",
@@ -27,7 +29,7 @@ public final class PluginVideoRepository: AsyncSuperPlugin {
         version: "1.0.0",
         category: .feature,
         stage: .stable,
-        policy: .enabledByDefault,
+        policy: .required,
         permissions: []
     )
 
