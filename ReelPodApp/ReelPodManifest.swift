@@ -54,6 +54,14 @@ enum ReelPodManifest {
 
     // MARK: - Plugins
 
+    /// ReelPod 只有一套功能：存储 + 设置外壳 + 视频库（仓库 / 播放 / 页面），
+    /// 任何一环缺席都无法构成一个可用的应用。因此这里注册的插件全部采用
+    /// 不可配置策略（`.required` / `.alwaysOn`），用户不能启停。
+    ///
+    /// 由此带来的两个结果都是预期的：
+    /// - 内核拒绝 `disablePlugin`，历史遗留的「已禁用」持久化状态会被策略覆盖；
+    /// - 不存在可配置插件，`PluginPluginManager` 按默认的
+    ///   `.onlyWhenConfigurablePluginsExist` 不注册「插件管理」设置入口。
     static func makePlugins() -> [any SuperPlugin] {
         let plugins: [any SuperPlugin] = [
             StoragePluginImpl(),

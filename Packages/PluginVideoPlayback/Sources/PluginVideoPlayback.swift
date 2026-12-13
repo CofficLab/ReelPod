@@ -16,6 +16,8 @@ public final class PluginVideoPlayback: AsyncSuperPlugin {
     public static let shared = PluginVideoPlayback()
     public let order = 11
     public let iconName = "play.rectangle"
+    /// 播放是视频库场景的核心能力：没有它，应用退化为一个只能看的列表。
+    /// 因此策略为 `.required`，用户不可启停。
     public let metadata = PluginMetadata(
         id: "com.coffic.reelpod.plugin.video-playback",
         name: "Video Playback",
@@ -23,7 +25,7 @@ public final class PluginVideoPlayback: AsyncSuperPlugin {
         version: "1.0.0",
         category: .feature,
         stage: .stable,
-        policy: .enabledByDefault,
+        policy: .required,
         permissions: []
     )
 
